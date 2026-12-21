@@ -25,12 +25,18 @@ public class BookingSpecification {
 
     }
 
+    /** Tìm theo tên tour, tên đăng nhập, tên hoặc SĐT khách hàng */
     private static Specification<Bookings> hasTourNamelike ( String search ) {
         return ( root, query, builder ) -> {
             if (!StringUtils.hasText(search)) {
                 return null;
             }
-            return builder.like(root.get(Bookings_.tours).get(Tours_.tourName), "%" + search.trim() + "%");
+            String like = "%" + search.trim() + "%";
+            return builder.or(
+                    builder.like(root.get(Bookings_.tours).get(Tours_.tourName), like),
+                    builder.like(root.get(Bookings_.user).get(User_.userName), like),
+                    builder.like(root.get(Bookings_.customerName), like),
+                    builder.like(root.get(Bookings_.customerPhone), like));
         };
     }
 

@@ -1,35 +1,55 @@
 package com.vti.form;
 
-import com.vti.entity.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import java.util.Date;
+import javax.validation.constraints.Email;
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.Pattern;
+import javax.validation.constraints.Size;
 
+/**
+ * POST /Bookings: khách đặt tour (userId lấy từ token, admin được chọn userId).
+ * PUT  /Bookings: admin sửa số khách / trạng thái / thông tin liên hệ (giữ nguyên tour và user).
+ */
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class BookingsFormForCreatingOrUpdate {
-
-
     private int id;
-    private int guest;
 
+    @Min(1) @Max(50)
+    private int guest = 1;
+
+    @Min(0) @Max(49)
+    private int children;
+
+    @Min(0) @Max(2)
     private int status;
 
-    private Date bookingDate;
-
     private int userId;
-
     private int toursId;
 
+    @Size(max = 100)
+    private String customerName;
 
-    public Bookings toBookings(Tours tours, User user){
-        Bookings bookings = new Bookings(guest,status, bookingDate, user, tours);
-        bookings.setId(id);
-        return bookings;
+    @Pattern(regexp = "^$|^0\\d{9,10}$", message = "Số điện thoại không hợp lệ")
+    private String customerPhone;
 
-    }
+    @Email
+    @Size(max = 100)
+    private String customerEmail;
 
+    @Size(max = 255)
+    private String customerAddress;
 
+    @Pattern(regexp = "^$|^(BANK|OFFICE|ONLINE)$", message = "Phương thức thanh toán không hợp lệ")
+    private String paymentMethod;
+
+    @Size(max = 500)
+    private String note;
 }

@@ -13,7 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 
 @Entity
-@Table(name = "Departures", catalog = "BookingTravels")
+@Table(name = "Departures")
 public class Departures implements Serializable {
     @Column(name = "departure_id")
     @Id

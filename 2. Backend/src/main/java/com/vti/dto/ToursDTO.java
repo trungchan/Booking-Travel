@@ -29,14 +29,4 @@ public class ToursDTO {
     private String destinationsName;
     private String status;
     private Double priceSale;
-    private List<BookingsDTO> bookings;
-
-    @Data
-    @NoArgsConstructor
-    static class BookingsDTO{
-        private int id;
-        private int guest;
-        private Date bookingDate;
-        private int total_price;
-    }
 }

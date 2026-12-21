@@ -5,14 +5,14 @@ import com.vti.entity.User;
 import com.vti.form.UserFromForCreating;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
-
 import java.util.List;
 
 public interface IUserService extends UserDetailsService {
     List<User> getAllUsers();
-    LoginD findByUserName( String userName);
 
-    User createUserRegister( UserFromForCreating form);
+    LoginD findByUserName(String userName);
 
-//    UserDetails loadUserByUsername ( String userName ) throws UsernameNotFoundException;
+    User getUserById(int id);
+
+    User createUserRegister(UserFromForCreating form);
 }

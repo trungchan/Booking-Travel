@@ -19,7 +19,7 @@ public class DeparturesService implements IDeparturesService {
 
     @Override
     public Departures getDeparturesById ( int id ) {
-        return repository.findById(id).orElse(null);
+        return repository.findById(id).orElseThrow(() -> new com.vti.exception.NotFoundException("Không tìm thấy #" + id));
     }
 
     @Override

@@ -17,7 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "User", catalog = "BookingTravels")
+@Table(name = "User")
 public class User implements Serializable {
     @Column(name = "user_id")
     @Id

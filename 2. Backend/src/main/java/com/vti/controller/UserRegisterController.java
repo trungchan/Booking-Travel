@@ -1,9 +1,7 @@
 package com.vti.controller;
 
-
 import com.vti.form.UserFromForCreating;
 import com.vti.service.IUserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,15 +9,21 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.Valid;
+
 @RestController
 @RequestMapping("/api/v1/Registers")
 public class UserRegisterController {
-@Autowired
-    private IUserService service;
+
+    private final IUserService service;
+
+    public UserRegisterController(IUserService service) {
+        this.service = service;
+    }
+
     @PostMapping
-    public ResponseEntity<?> createUserRegister ( @RequestBody UserFromForCreating form ) {
+    public ResponseEntity<String> createUserRegister(@Valid @RequestBody UserFromForCreating form) {
         service.createUserRegister(form);
-        return new ResponseEntity<String>("Create successfully!", HttpStatus.CREATED);
+        return new ResponseEntity<>("Create successfully!", HttpStatus.CREATED);
     }
 }
-

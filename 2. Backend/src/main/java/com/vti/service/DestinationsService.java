@@ -20,7 +20,7 @@ public class DestinationsService implements IDestinationsService {
 
     @Override
     public Destinations getDestinationsById ( int id ) {
-        return repository.findById(id).orElse(null);
+        return repository.findById(id).orElseThrow(() -> new com.vti.exception.NotFoundException("Không tìm thấy #" + id));
     }
 
     @Override

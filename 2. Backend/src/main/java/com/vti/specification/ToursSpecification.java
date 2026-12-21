@@ -1,132 +1,76 @@
 package com.vti.specification;
 
-
 import com.vti.entity.Departures_;
 import com.vti.entity.Destinations_;
 import com.vti.entity.Tours;
 import com.vti.entity.Tours_;
+import com.vti.exception.BadRequestException;
 import com.vti.form.ToursFilterForm;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
-public class ToursSpecification {
-    public static Specification<Tours> buildWhere ( ToursFilterForm form ) {
-        if (form == null) {
-            return null;
+import javax.persistence.criteria.Predicate;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Điều kiện lọc tour. Mọi điều kiện kết hợp bằng AND;
+ * riêng ô "search" tìm đồng thời trong tên tour OR điểm đi OR điểm đến.
+ * (Bản cũ nối loại tour bằng OR nên lọc "Nước ngoài" + tìm "Đà" ra cả tour trong nước.)
+ */
+public final class ToursSpecification {
+
+    private ToursSpecification() {
+    }
+
+    public static Specification<Tours> buildWhere(ToursFilterForm f) {
+        return (root, query, cb) -> {
+            List<Predicate> and = new ArrayList<>();
+            if (f == null) {
+                return cb.conjunction();
+            }
+            if (StringUtils.hasText(f.getSearch())) {
+                String like = like(f.getSearch());
+                and.add(cb.or(
+                        cb.like(root.get(Tours_.tourName), like),
+                        cb.like(root.get(Tours_.departures).get(Departures_.name), like),
+                        cb.like(root.get(Tours_.destinations).get(Destinations_.name), like)));
+            }
+            if (StringUtils.hasText(f.getFindTour())) {
+                and.add(cb.equal(root.get(Tours_.status), parseStatus(f.getFindTour())));
+            }
+            if (StringUtils.hasText(f.getDepartureName())) {
+                and.add(cb.like(root.get(Tours_.departures).get(Departures_.name), like(f.getDepartureName())));
+            }
+            if (StringUtils.hasText(f.getSearchDestination())) {
+                and.add(cb.like(root.get(Tours_.destinations).get(Destinations_.name), like(f.getSearchDestination())));
+            }
+            if (f.getArrivalFrom() != null) {
+                and.add(cb.greaterThanOrEqualTo(root.get(Tours_.arrival), Timestamp.valueOf(f.getArrivalFrom().atStartOfDay())));
+            }
+            if (f.getLeavingTo() != null) {
+                and.add(cb.lessThan(root.get(Tours_.leaving), Timestamp.valueOf(f.getLeavingTo().plusDays(1).atStartOfDay())));
+            }
+            if (f.getMinRatting() != null) and.add(cb.greaterThanOrEqualTo(root.get(Tours_.ratting), f.getMinRatting()));
+            if (f.getMaxRatting() != null) and.add(cb.lessThanOrEqualTo(root.get(Tours_.ratting), f.getMaxRatting()));
+            if (f.getMinDiscount() != null) and.add(cb.greaterThanOrEqualTo(root.get(Tours_.discount), f.getMinDiscount()));
+            if (f.getMaxDiscount() != null) and.add(cb.lessThanOrEqualTo(root.get(Tours_.discount), f.getMaxDiscount()));
+            if (f.getMinPrice() != null) and.add(cb.greaterThanOrEqualTo(root.get(Tours_.priceSale), f.getMinPrice()));
+            if (f.getMaxPrice() != null) and.add(cb.lessThanOrEqualTo(root.get(Tours_.priceSale), f.getMaxPrice()));
+            return cb.and(and.toArray(new Predicate[0]));
+        };
+    }
+
+    private static String like(String s) {
+        return "%" + s.trim() + "%";
+    }
+
+    private static Tours.Status parseStatus(String s) {
+        try {
+            return Tours.Status.valueOf(s.trim());
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("findTour chỉ nhận Domestic hoặc Foreign");
         }
-        return  hasTourNamelike(form.getSearch()).
-                or(hasDeparturesNamelike(form.getSearch())).
-                or(hasDestinationsNamelike(form.getSearch())).
-                or(hasStatusEqual(form.getFindTour())).
-                and(hasDestinationsNameLike(form.getSearchDestination())).
-                and(hasRattingGreaterThanOrEqualTo(form.getMinRatting())).
-                and(hasRattingLessThanOrEqualTo(form.getMaxRatting())).
-                and(hasDiscountGreaterThanOrEqualTo(form.getMinDiscount())).
-                and(hasDiscountLessThanOrEqualTo(form.getMaxDiscount())).
-                and(hasPriceGreaterThanOrEqualTo(form.getMinPrice())).
-                and(hasPriceLessThanOrEqualTo(form.getMaxPrice()));
     }
-
-    private static Specification<Tours> hasTourNamelike ( String search ) {
-        return ( root, query, builder ) -> {
-            if (!StringUtils.hasText(search)) {
-                return null;
-            }
-            return builder.like(root.get(Tours_.tourName), "%" + search.trim() + "%");
-        };
-    }
-    private static Specification<Tours> hasDeparturesNamelike ( String search ) {
-        return ( root, query, builder ) -> {
-            if (!StringUtils.hasText(search)) {
-                return null;
-            }
-            return builder.like(root.get(Tours_.departures).get(Departures_.name), "%" + search.trim() + "%") ;
-        };
-    }
-
-    private static Specification<Tours> hasDestinationsNamelike ( String search ) {
-        return ( root, query, builder ) -> {
-            if (!StringUtils.hasText(search)) {
-                return null;
-            }
-            return builder.like(root.get(Tours_.destinations).get(Destinations_.name), "%" + search.trim() + "%") ;
-        };
-    }
-
-
-
-    private static Specification<Tours> hasStatusEqual(String findTour) {
-        return (root, query, builder) -> {
-            if (!StringUtils.hasText(findTour)) {
-                return null;
-            }
-
-            return builder.equal(root.get(Tours_.status), Tours.Status.valueOf(findTour));
-        };
-    }
-
-
-    private static Specification<Tours> hasDestinationsNameLike ( String search ) {
-        return ( root, query, builder ) -> {
-            if (!StringUtils.hasText(search)) {
-                return null;
-            }
-            return builder.like(root.get(Tours_.destinations).get(Destinations_.name), "%" + search.trim() + "%") ;
-        };
-    }
-
-
-    private static Specification<Tours> hasRattingGreaterThanOrEqualTo ( Double minRatting ) {
-        return ( root, query, builder ) -> {
-            if (minRatting == null) {
-                return null;
-            }
-            return builder.greaterThanOrEqualTo(root.get(Tours_.ratting),minRatting);
-        };
-    }
-
-    private static Specification<Tours> hasRattingLessThanOrEqualTo ( Double maxRatting ) {
-        return ( root, query, builder ) -> {
-            if (maxRatting == null) {
-                return null;
-            }
-            return builder.lessThanOrEqualTo(root.get(Tours_.ratting),maxRatting);
-        };
-    }
-    private static Specification<Tours> hasDiscountGreaterThanOrEqualTo ( Double minDiscount ) {
-        return ( root, query, builder ) -> {
-            if (minDiscount == null) {
-                return null;
-            }
-            return builder.greaterThanOrEqualTo(root.get(Tours_.discount),minDiscount);
-        };
-    }
-
-    private static Specification<Tours> hasDiscountLessThanOrEqualTo ( Double maxDiscount ) {
-        return ( root, query, builder ) -> {
-            if (maxDiscount == null) {
-                return null;
-            }
-            return builder.lessThanOrEqualTo(root.get(Tours_.discount),maxDiscount);
-        };
-    }
-    private static Specification<Tours> hasPriceGreaterThanOrEqualTo ( Double minPrice ) {
-        return ( root, query, builder ) -> {
-            if (minPrice == null) {
-                return null;
-            }
-            return builder.greaterThanOrEqualTo(root.get(Tours_.price),minPrice);
-        };
-    }
-
-    private static Specification<Tours> hasPriceLessThanOrEqualTo ( Double maxPrice ) {
-        return ( root, query, builder ) -> {
-            if (maxPrice == null) {
-                return null;
-            }
-            return builder.lessThanOrEqualTo(root.get(Tours_.price),maxPrice);
-        };
-    }
-
-
 }

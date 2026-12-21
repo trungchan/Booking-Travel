@@ -1,8 +1,9 @@
 package com.vti.entity;
 
-import com.sun.istack.NotNull;
-import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -13,58 +14,63 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "Bookings", catalog = "BookingTravels")
+@Table(name = "Bookings")
 public class Bookings implements Serializable {
-    @NotNull
-    @Column(name = "booking_id")
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "booking_id")
     private int id;
 
-    @Column(name = "guest", columnDefinition = "1")
-    private int guest;
+    /** Tổng số khách (người lớn + trẻ em) */
+    @Column(name = "guest", nullable = false)
+    private int guest = 1;
 
-    @Column(name = "status", columnDefinition = "0")
+    /** Số trẻ em trong tổng số khách */
+    @Column(name = "children", nullable = false)
+    private int children;
+
+    /** 0: chưa thanh toán, 1: đã thanh toán, 2: đã huỷ */
+    @Column(name = "status", nullable = false)
     private int status;
 
-    @Column(name = "booking_date")
+    @Column(name = "booking_date", nullable = false)
     @Temporal(TemporalType.TIMESTAMP)
-    @CreationTimestamp
     private Date bookingDate;
 
     @Column(name = "total_price")
     private Double total_price;
 
+    @Column(name = "customer_name", length = 100)
+    private String customerName;
+
+    @Column(name = "customer_phone", length = 20)
+    private String customerPhone;
+
+    @Column(name = "customer_email", length = 100)
+    private String customerEmail;
+
+    @Column(name = "customer_address", length = 255)
+    private String customerAddress;
+
+    /** BANK | OFFICE | ONLINE */
+    @Column(name = "payment_method", length = 20)
+    private String paymentMethod;
+
+    @Column(name = "note", length = 500)
+    private String note;
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
-//    @Cascade(value = { CascadeType.REMOVE, CascadeType.SAVE_UPDATE })
     private User user;
 
     @ManyToOne
     @JoinColumn(name = "tour_id", nullable = false)
-//    @Cascade(value = { CascadeType.REMOVE, CascadeType.SAVE_UPDATE })
     private Tours tours;
 
-
-
-    public Bookings ( int guest, int status, Date bookingDate, User user, Tours tours ) {
-        this.guest = guest;
-        this.status = status;
-        this.bookingDate = bookingDate;
-        this.total_price = calculateTotalPrice(tours);
-        this.user = user;
-        this.tours = tours;
-    }
-    public double calculateTotalPrice(Tours tours) {
-        if (tours == null) {
-            return 0.0;
-        }
-        Double discount = tours.getDiscount();
-        Double price = tours.getPrice();
-        double priceValue = (price != null) ? price.doubleValue() : 0.0;
-        double totalPrice = getGuest() * ((100- discount) / 100) * priceValue;
-        long roundedTotalPrice = Math.round(totalPrice);
-        return roundedTotalPrice;
+    /** Tổng tiền = số khách × giá sau giảm của tour (trẻ em tạm tính như người lớn). */
+    public void recalculateTotalPrice() {
+        double unit = tours == null || tours.getPriceSale() == null ? 0 : tours.getPriceSale();
+        this.total_price = (double) Math.round(unit * guest);
     }
 }

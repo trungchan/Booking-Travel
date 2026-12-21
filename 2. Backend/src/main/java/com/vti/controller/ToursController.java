@@ -12,7 +12,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,7 +26,6 @@ public class ToursController {
     private IToursService service;
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ADMIN')")
     public ResponseEntity<?> getAllTours ( Pageable pageable,  ToursFilterForm form ) {
         Page<Tours> entities = service.getAllTours(pageable,form);
         List<ToursDTO> dtos = mapper.map(entities.getContent(), new TypeToken<List<ToursDTO>>() {}.getType());
@@ -43,13 +41,13 @@ public class ToursController {
 
 
     @PostMapping
-    public ResponseEntity<?> createTour ( @RequestBody ToursFormForCreateOrUpdating form ) {
+    public ResponseEntity<?> createTour ( @javax.validation.Valid @RequestBody ToursFormForCreateOrUpdating form ) {
         service.createOrUpdateTour(form);
-        return new ResponseEntity<String>("Create successfully!", HttpStatus.OK);
+        return new ResponseEntity<String>("Create successfully!", HttpStatus.CREATED);
     }
 
     @PutMapping
-    public ResponseEntity<?> updateTour (@RequestBody ToursFormForCreateOrUpdating form ) {
+    public ResponseEntity<?> updateTour ( @javax.validation.Valid @RequestBody ToursFormForCreateOrUpdating form ) {
         service.createOrUpdateTour(form);
         return new ResponseEntity<String>("Update successfully!", HttpStatus.OK);
     }

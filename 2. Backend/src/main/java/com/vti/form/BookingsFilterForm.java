@@ -13,7 +13,9 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class BookingsFilterForm {
     private String search;
+    @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
     private LocalDate minBookingDate;
+    @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
     private LocalDate maxBookingDate;
     private Double minTotalPrice;
     private Double maxTotalPrice;

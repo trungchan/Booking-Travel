@@ -14,7 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "Tours", catalog = "BookingTravels")
+@Table(name = "Tours")
 public class Tours implements Serializable {
 
     @NotNull
@@ -26,7 +26,6 @@ public class Tours implements Serializable {
     @Column(name = "tour_name", length = 400, nullable = false)
     private String tourName;
 
-    @NotNull
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
@@ -40,7 +39,6 @@ public class Tours implements Serializable {
 
     @Column(name = "arrival")
     @Temporal(TemporalType.TIMESTAMP)
-    @CreationTimestamp
     private Date arrival;
 
     @Column(name = "leaving")

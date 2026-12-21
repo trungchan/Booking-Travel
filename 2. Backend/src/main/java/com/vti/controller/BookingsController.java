@@ -1,64 +1,67 @@
 package com.vti.controller;
+
 import com.vti.dto.BookingsDTO;
 import com.vti.entity.Bookings;
 import com.vti.form.BookingsFilterForm;
 import com.vti.form.BookingsFormForCreatingOrUpdate;
-
 import com.vti.service.IBookingsService;
-import org.modelmapper.ModelMapper;
-import org.modelmapper.TypeToken;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
 @RequestMapping("api/v1/Bookings")
 public class BookingsController {
-    @Autowired
-    private ModelMapper mapper;
-    @Autowired
-    private IBookingsService service;
+
+    private final IBookingsService service;
+
+    public BookingsController(IBookingsService service) {
+        this.service = service;
+    }
+
+    /** ADMIN: danh sách booking, mới nhất trước */
     @GetMapping
-    public ResponseEntity<?> getAllBookings ( Pageable pageable, BookingsFilterForm form ) {
-        Page<Bookings> entities = service.getAllBookings(pageable,form);
-        List<BookingsDTO> dtos = mapper.map(entities.getContent(), new TypeToken<List<BookingsDTO>>() {}.getType());
-        Page<BookingsDTO> dtoPage = new PageImpl<>(dtos,pageable,entities.getTotalElements());
-        return new ResponseEntity<>(dtoPage, HttpStatus.OK);
+    public ResponseEntity<Page<BookingsDTO>> getAllBookings(
+            @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable, BookingsFilterForm form) {
+        return ResponseEntity.ok(service.getAllBookings(pageable, form).map(BookingsDTO::from));
     }
 
     @GetMapping("/{id}")
-    public BookingsDTO getBookingById ( @PathVariable("id") int id ) {
-        Bookings booking = service.getBookingById(id);
-        return mapper.map(booking, BookingsDTO.class);
+    public BookingsDTO getBookingById(@PathVariable("id") int id) {
+        return BookingsDTO.from(service.getBookingById(id));
     }
 
-
+    /** USER, ADMIN: đặt tour */
     @PostMapping
-    public ResponseEntity<?> createBooking ( @RequestBody BookingsFormForCreatingOrUpdate form ) {
-        service.createOrUpdateBooking(form);
-        return new ResponseEntity<String>("Create successfully!", HttpStatus.OK);
+    public ResponseEntity<BookingsDTO> createBooking(@Valid @RequestBody BookingsFormForCreatingOrUpdate form,
+                                                     Authentication auth) {
+        boolean isAdmin = auth.getAuthorities().stream().anyMatch(a -> "ADMIN".equals(a.getAuthority()));
+        Bookings saved = service.createBooking(form, auth.getName(), isAdmin);
+        return new ResponseEntity<>(BookingsDTO.from(saved), HttpStatus.CREATED);
     }
 
+    /** ADMIN: sửa số khách / trạng thái / thông tin liên hệ */
     @PutMapping
-    public ResponseEntity<?> updateBooking (@RequestBody BookingsFormForCreatingOrUpdate form ) {
-        service.createOrUpdateBooking(form);
-        return new ResponseEntity<String>("Update successfully!", HttpStatus.OK);
+    public ResponseEntity<BookingsDTO> updateBooking(@Valid @RequestBody BookingsFormForCreatingOrUpdate form) {
+        return ResponseEntity.ok(BookingsDTO.from(service.updateBooking(form)));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteBooking ( @PathVariable("id") int id ) {
+    public ResponseEntity<String> deleteBooking(@PathVariable("id") int id) {
         service.deleteBooking(id);
-        return new ResponseEntity<String>("Delete successfully!", HttpStatus.OK);
-    }
-    @DeleteMapping()
-    public ResponseEntity<?> deleteManyBookings(@RequestParam(name = "idDeleteList") List<Integer> idDeleteList) {
-        return new ResponseEntity<>(service.deleteManyBookings(idDeleteList), HttpStatus.OK);
+        return ResponseEntity.ok("Delete successfully!");
     }
 
+    @DeleteMapping
+    public ResponseEntity<Integer> deleteManyBookings(@RequestParam(name = "idDeleteList") List<Integer> idDeleteList) {
+        return ResponseEntity.ok(service.deleteManyBookings(idDeleteList));
+    }
 }
