@@ -33,7 +33,7 @@ export const antdTheme = {
       itemSelectedBg: colors.primary,
       itemSelectedColor: '#FFFFFF',
       itemColor: colors.textSecondary,
-      itemHoverColor: colors.primary,
+      itemHoverColor: colors.text,
       itemHoverBg: '#E6F0FB',
       trackBg: '#EEF2F6',
     },

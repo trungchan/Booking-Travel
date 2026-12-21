@@ -28,3 +28,7 @@ img { max-width: 100%; }
 /* Chấm của carousel nằm trên ô tìm kiếm */
 .hero-carousel .slick-dots-bottom { bottom: 120px !important; }
 @media (max-width: 767px) { .hero-carousel .slick-dots-bottom { bottom: 88px !important; } }
+
+/* Segmented (tab Trong nước / Nước ngoài…): khi nền xanh đang trượt, chữ phải nằm trên nền chứ không bị che */
+.ant-segmented .ant-segmented-thumb { z-index: 0; }
+.ant-segmented .ant-segmented-item { position: relative; z-index: 1; }
