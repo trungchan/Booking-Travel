@@ -10,9 +10,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // Tách thư viện ra file riêng để trình duyệt cache lâu hơn
-        manualChunks: { react: ['react', 'react-dom', 'react-router-dom', 'redux', 'react-redux'], antd: ['antd', '@ant-design/icons'] },
+        manualChunks: { react: ['react', 'react-dom', 'react-router', 'react-router-dom', 'redux', 'react-redux'], antd: ['antd', '@ant-design/icons'] },
       },
     },
-    chunkSizeWarningLimit: 1200,
+    chunkSizeWarningLimit: 1300,
   },
 });

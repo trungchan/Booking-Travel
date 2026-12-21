@@ -4,7 +4,7 @@ React 18 + Vite + Ant Design 5 + Redux (thunk). Giao diện theo bản thiết k
 
 ## Yêu cầu
 
-- Node.js 18 trở lên (khuyên dùng 20 LTS)
+- Node.js 20.19 trở lên (khuyên dùng 22 LTS) — Vite 7 yêu cầu. Kiểm tra: `node -v`
 
 ## Chạy thử với dữ liệu giả (không cần BE/DB)
 
