@@ -13,12 +13,17 @@ services:
       - db-data:/var/lib/mysql
       - "./1. MySQL/Bookings Travel.sql:/docker-entrypoint-initdb.d/01-init.sql:ro"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-uroot", "-p${DB_PASSWORD:-devpass}"]
+      # Kiểm tra qua TCP và bảng đã có dữ liệu: lần đầu MySQL chạy server tạm (không mở cổng) để nạp SQL,
+      # nếu chỉ "mysqladmin ping" qua socket thì báo healthy quá sớm → BE khởi động lỗi.
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD -e 'SELECT 1 FROM BookingTravels.Tours LIMIT 1' >/dev/null 2>&1"]
       interval: 5s
-      retries: 30
+      timeout: 5s
+      retries: 60
+      start_period: 20s
 
   backend:
     build: ./2. Backend
+    restart: on-failure
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/BookingTravels?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Ho_Chi_Minh
       SPRING_DATASOURCE_USERNAME: root
