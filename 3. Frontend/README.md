@@ -17,8 +17,8 @@ Mở http://localhost:3000
 
 | Tài khoản | Mật khẩu | Quyền |
 |---|---|---|
-| `admin` | `123456` | ADMIN (vào được /admin) |
-| `user` | `123456` | USER |
+| `username1` | `123456` | ADMIN (vào được /admin) |
+| `username7` | `123456` | USER |
 
 Dữ liệu mock lấy theo `1. MySQL/Bookings Travel.sql`. Dữ liệu thêm/sửa/xoá được giữ trong tab đang mở (sessionStorage); đóng tab là quay về dữ liệu gốc.
 
@@ -38,10 +38,10 @@ npm run dev
 npm run build
 ```
 
-Kết quả nằm ở thư mục `dist/` (file tĩnh: HTML/JS/CSS/ảnh), đưa lên S3 + CloudFront hoặc bất kỳ web server tĩnh nào.
-Địa chỉ BE khi deploy: tạo file `.env.production` với `VITE_API_URL=https://<domain-api>/api/v1/` rồi build lại.
+Kết quả nằm ở thư mục `dist/` (file tĩnh: HTML/JS/CSS/ảnh). Địa chỉ BE lấy từ `.env.production`
+(mặc định `/api/v1/`, tức BE nằm chung domain với FE). Nếu BE ở domain khác thì sửa `VITE_API_URL` rồi build lại.
 
-> Lưu ý khi deploy lên S3/CloudFront: app dùng React Router, cần cấu hình trả `index.html` cho lỗi 403/404 để F5 ở các trang con (vd `/search`) không bị lỗi.
+> App dùng React Router: web server phải trả `index.html` cho các đường dẫn không phải file (`/search`, `/booking/5`…), nếu không F5 sẽ lỗi 404. Image Docker đã cấu hình sẵn.
 
 ## Cấu trúc thư mục
 
@@ -67,14 +67,12 @@ src/
 | `/login` | Đăng nhập / Đăng ký | |
 | `/admin/tours`, `/admin/bookings`, `/admin/users` | Quản trị | cần quyền ADMIN |
 
-## Việc cần làm ở BE / DB (FE đã sẵn sàng)
+## Build cho AWS (CloudFront + ALB chung domain)
 
-| # | Nội dung | Ghi chú |
-|---|---|---|
-| 1 | Lọc tour theo **điểm đi** và **ngày**: thêm `departureName`, `arrivalFrom`, `leavingTo` (yyyy-MM-dd) vào `ToursFilterForm` + `ToursSpecification` | FE đã gửi các tham số này, hiện chỉ mock xử lý |
-| 2 | `WebSecutiryConfiguration`: đang `permitAll()` cho `/api/v1/**` → ai cũng gọi được API thêm/sửa/xoá | FE đã gửi `Authorization: Bearer <token>` |
-| 3 | JWT secret đang hard-code `"123456"` trong `JwtTokenUtils` | chuyển sang biến môi trường |
-| 4 | Sai mật khẩu đang ném `Exception` và chưa có `@ControllerAdvice` (nhiều khả năng trả 500, chưa test với BE thật) → nên trả 401 kèm message | FE đã hiển thị "Sai tên đăng nhập hoặc mật khẩu." |
-| 5 | Booking chưa lưu họ tên / SĐT / email / địa chỉ / phương thức thanh toán / ghi chú; chưa tách người lớn – trẻ em | FE hiện gửi `guest = người lớn + trẻ em` |
-| 6 | SQL: tour "Du lịch Nhật Bản" đang trỏ `destination_id = 19` (Thái Lan) và "Du lịch Thái Lan" trỏ `16` (Nhật Bản) | mock đã dùng đúng id |
-| 7 | `@CrossOrigin("*")` → giới hạn theo domain FE khi deploy | |
+File `.env.production` đã đặt `VITE_API_URL=/api/v1/` (đường dẫn tương đối). Build bằng Docker:
+
+```bash
+docker build -t booking-fe .
+```
+
+Image dùng nginx, có sẵn cấu hình trả `index.html` cho các trang con của React Router (`nginx.conf`).

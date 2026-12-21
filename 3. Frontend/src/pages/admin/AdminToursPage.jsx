@@ -19,7 +19,7 @@ export default function AdminToursPage() {
   const [q, setQ] = useState({ page: 1, size: 8, search: '', findTour: '', price: '', minRatting: '' });
   const [modal, setModal] = useState({ open: false, tour: null });
 
-  const load = () => dispatch(fetchTours({ page: q.page, size: q.size, search: q.search, findTour: q.findTour, minRatting: q.minRatting, ...PRICE[q.price] }));
+  const load = () => dispatch(fetchTours({ page: q.page, size: q.size, sort: 'id,desc', search: q.search, findTour: q.findTour, minRatting: q.minRatting, ...PRICE[q.price] }));
   useEffect(() => { load(); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (error) message.error(error); }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
 

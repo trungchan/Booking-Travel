@@ -13,3 +13,5 @@ export const BOOKING_STATUS = {
   1: { label: 'Đã thanh toán', color: 'green' },
   2: { label: 'Đã huỷ', color: 'red' },
 };
+
+export const PAYMENT_METHOD = { BANK: 'Chuyển khoản', OFFICE: 'Trực tiếp', ONLINE: 'Online' };

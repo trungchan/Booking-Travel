@@ -48,15 +48,21 @@ export const tours = TOURS.map(([dep, des, tourName, imageUrl, ratting, discount
   toTourDTO({ id: i + 1, departuresId: dep, destinationsId: des, tourName, imageUrl, ratting, discount, arrival, leaving, description, price, status }),
 );
 
-// Tài khoản test trong chế độ mock
+// Tài khoản giống dữ liệu SQL (mật khẩu đều là 123456): username1..6 = ADMIN, username7..10 = USER
 export const users = [
-  { id: 1, email: 'account11@gmail.com', userName: 'admin', phone: '098974573', date: '2023-09-01', role: 'ADMIN', password: '123456' },
-  { id: 2, email: 'account12@gmail.com', userName: 'user', phone: '0989745731', date: '2023-09-05', role: 'USER', password: '123456' },
-  { id: 3, email: 'account13@gmail.com', userName: 'username3', phone: '0989745732', date: '2023-09-07', role: 'USER', password: '123456' },
-  { id: 4, email: 'account14@gmail.com', userName: 'username4', phone: '0989745733', date: '2023-09-08', role: 'USER', password: '123456' },
+  { id: 1, email: 'account11@gmail.com', userName: 'username1', phone: '098974573', date: '2023-09-01', role: 'ADMIN', password: '123456' },
+  { id: 2, email: 'account12@gmail.com', userName: 'username2', phone: '0989745731', date: '2023-09-02', role: 'ADMIN', password: '123456' },
+  { id: 7, email: 'account17@gmail.com', userName: 'username7', phone: '0989745736', date: '2023-09-05', role: 'USER', password: '123456' },
+  { id: 8, email: 'account18@gmail.com', userName: 'username8', phone: '0989745737', date: '2023-09-07', role: 'USER', password: '123456' },
 ];
 
 // [userId, tourId, guest, status]
 export const bookings = [
-  [1, 2, 2, 0], [1, 11, 1, 2], [2, 6, 5, 1], [3, 1, 1, 0], [4, 12, 2, 0], [2, 10, 2, 2], [3, 3, 2, 0],
-].map(([userId, toursId, guest, status], i) => ({ id: i + 1, userId, toursId, guest, status, bookingDate: `2023-09-${String(10 + i).padStart(2, '0')}` }));
+  [1, 2, 2, 0], [1, 11, 1, 2], [2, 6, 5, 1], [7, 1, 1, 0], [8, 12, 2, 0], [2, 10, 2, 2], [7, 3, 2, 0],
+].map(([userId, toursId, guest, status], i) => {
+  const u = users.find((x) => x.id === userId);
+  return {
+    id: i + 1, userId, toursId, guest, children: 0, status, bookingDate: `2023-09-${String(10 + i).padStart(2, '0')}`,
+    customerName: u.userName, customerPhone: u.phone, customerEmail: u.email, customerAddress: null, paymentMethod: 'BANK', note: null,
+  };
+});

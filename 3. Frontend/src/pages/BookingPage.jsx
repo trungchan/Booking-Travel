@@ -1,5 +1,4 @@
 import { Alert, App, Button, Col, Form, Input, InputNumber, Radio, Result, Row, Skeleton, Steps } from 'antd';
-import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -12,9 +11,9 @@ import { formatDate, formatVND } from '../utils/format';
 
 const card = { background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 14, padding: 24 };
 const PAYMENTS = [
-  { value: 'bank', title: 'Chuyển khoản', desc: 'Qua tài khoản ngân hàng' },
-  { value: 'office', title: 'Trực tiếp', desc: 'Tại văn phòng TRAVEL.' },
-  { value: 'online', title: 'Online', desc: 'Thẻ ATM / Visa' },
+  { value: 'BANK', title: 'Chuyển khoản', desc: 'Qua tài khoản ngân hàng' },
+  { value: 'OFFICE', title: 'Trực tiếp', desc: 'Tại văn phòng TRAVEL.' },
+  { value: 'ONLINE', title: 'Online', desc: 'Thẻ ATM / Visa' },
 ];
 
 function GuestStepper({ label, hint, value, onChange, min }) {
@@ -47,15 +46,16 @@ export default function BookingPage() {
     setCartTourId(id);
   }, [dispatch, id]);
 
-  // BE chỉ lưu tổng số khách (guest); trẻ em tạm tính cùng giá người lớn
+  // guest = tổng số khách; trẻ em tạm tính cùng giá người lớn
   const guest = adults + children;
   const total = tour ? guest * tour.priceSale : 0;
 
-  const onSubmit = async () => {
+  const onSubmit = async (values) => {
     setSubmitting(true);
     try {
+      // BE lấy người đặt từ token; thông tin liên hệ lưu kèm booking
       await dispatch(createBooking({
-        guest, status: 0, bookingDate: dayjs().format('YYYY-MM-DD'), userId: Number(auth.id), toursId: Number(id),
+        ...values, guest, children, toursId: Number(id), userId: Number(auth.id),
       }));
       setDone(true);
       window.scrollTo(0, 0);
@@ -97,14 +97,14 @@ export default function BookingPage() {
       ) : (
         <Row gutter={[24, 24]} align="top">
           <Col xs={24} lg={15}>
-            <Form form={form} layout="vertical" requiredMark onFinish={onSubmit} initialValues={{ payment: 'bank' }} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <Form form={form} layout="vertical" requiredMark onFinish={onSubmit} initialValues={{ paymentMethod: 'BANK' }} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
               <section style={card}>
                 <h2 style={{ margin: '0 0 18px', fontSize: 19, fontWeight: 700 }}>Người đặt</h2>
                 <Row gutter={16}>
-                  <Col xs={24} sm={12}><Form.Item name="fullName" label="Họ và tên" rules={[{ required: true, message: 'Vui lòng nhập họ tên' }]}><Input placeholder="Nguyễn Văn A" autoComplete="name" /></Form.Item></Col>
-                  <Col xs={24} sm={12}><Form.Item name="phone" label="Số điện thoại" rules={[{ required: true, message: 'Vui lòng nhập số điện thoại' }, { pattern: /^0\d{9,10}$/, message: 'Số điện thoại không hợp lệ' }]}><Input placeholder="09xx xxx xxx" autoComplete="tel" /></Form.Item></Col>
-                  <Col xs={24} sm={12}><Form.Item name="email" label="Email" rules={[{ required: true, message: 'Vui lòng nhập email' }, { type: 'email', message: 'Email không hợp lệ' }]}><Input placeholder="ban@email.com" autoComplete="email" /></Form.Item></Col>
-                  <Col xs={24} sm={12}><Form.Item name="address" label="Địa chỉ"><Input placeholder="Số nhà, quận, thành phố" autoComplete="street-address" /></Form.Item></Col>
+                  <Col xs={24} sm={12}><Form.Item name="customerName" label="Họ và tên" rules={[{ required: true, message: 'Vui lòng nhập họ tên' }]}><Input placeholder="Nguyễn Văn A" autoComplete="name" /></Form.Item></Col>
+                  <Col xs={24} sm={12}><Form.Item name="customerPhone" label="Số điện thoại" rules={[{ required: true, message: 'Vui lòng nhập số điện thoại' }, { pattern: /^0\d{9,10}$/, message: 'Số điện thoại không hợp lệ' }]}><Input placeholder="09xx xxx xxx" autoComplete="tel" /></Form.Item></Col>
+                  <Col xs={24} sm={12}><Form.Item name="customerEmail" label="Email" rules={[{ required: true, message: 'Vui lòng nhập email' }, { type: 'email', message: 'Email không hợp lệ' }]}><Input placeholder="ban@email.com" autoComplete="email" /></Form.Item></Col>
+                  <Col xs={24} sm={12}><Form.Item name="customerAddress" label="Địa chỉ"><Input placeholder="Số nhà, quận, thành phố" autoComplete="street-address" /></Form.Item></Col>
                 </Row>
               </section>
 
@@ -117,7 +117,7 @@ export default function BookingPage() {
 
               <section style={card}>
                 <h2 style={{ margin: '0 0 18px', fontSize: 19, fontWeight: 700 }}>Phương thức thanh toán</h2>
-                <Form.Item name="payment" style={{ marginBottom: 16 }}>
+                <Form.Item name="paymentMethod" style={{ marginBottom: 16 }}>
                   <Radio.Group style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, width: '100%' }}>
                     {PAYMENTS.map((pm) => (
                       <Radio key={pm.value} value={pm.value} style={{ border: `1px solid ${colors.borderInput}`, borderRadius: 12, padding: 16, margin: 0 }}>

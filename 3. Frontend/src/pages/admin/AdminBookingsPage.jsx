@@ -7,7 +7,7 @@ import BookingFormModal from '../../components/admin/BookingFormModal';
 import PageHead from '../../components/admin/PageHead';
 import { fetchBookings, removeBooking } from '../../redux/actions';
 import { colors } from '../../theme';
-import { BOOKING_STATUS, formatDate, formatVND } from '../../utils/format';
+import { BOOKING_STATUS, formatDate, formatVND, PAYMENT_METHOD } from '../../utils/format';
 
 export default function AdminBookingsPage() {
   const dispatch = useDispatch();
@@ -32,9 +32,18 @@ export default function AdminBookingsPage() {
 
   const columns = [
     { title: '#', dataIndex: 'id', width: 70 },
-    { title: 'Khách hàng', dataIndex: 'userId' },
+    {
+      title: 'Khách hàng', key: 'customer',
+      render: (_, b) => (
+        <div>
+          <div style={{ fontWeight: 600 }}>{b.customerName || b.userName}</div>
+          <div style={{ fontSize: 13, color: colors.textSecondary }}>{b.customerPhone || '—'}{b.userName ? ` · @${b.userName}` : ''}</div>
+        </div>
+      ),
+    },
     { title: 'Tour', dataIndex: 'toursName', render: (v) => <b style={{ fontWeight: 600 }}>{v}</b> },
-    { title: 'Số khách', dataIndex: 'guest', align: 'center' },
+    { title: 'Số khách', key: 'guest', align: 'center', render: (_, b) => (b.children ? `${b.guest} (${b.children} trẻ em)` : b.guest) },
+    { title: 'Thanh toán', dataIndex: 'paymentMethod', render: (v) => PAYMENT_METHOD[v] || '—', responsive: ['xl'] },
     { title: 'Ngày đặt', dataIndex: 'bookingDate', render: formatDate },
     { title: 'Tổng tiền', dataIndex: 'total_price', align: 'right', render: (v) => <span style={{ fontWeight: 700, color: colors.sale }}>{formatVND(v)}</span> },
     { title: 'Trạng thái', dataIndex: 'status', render: (s) => <Tag color={BOOKING_STATUS[s]?.color}>{BOOKING_STATUS[s]?.label ?? s}</Tag> },
@@ -56,9 +65,9 @@ export default function AdminBookingsPage() {
       <PageHead title="Danh sách booking" sub={`${totalElements} booking`}
         extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setModal({ open: true, booking: null })}>Thêm booking</Button>} />
       <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 14, padding: 16, marginBottom: 20 }}>
-        <Input.Search allowClear placeholder="Tìm theo tên tour..." onSearch={(v) => setQ((s) => ({ ...s, page: 1, search: v }))} style={{ maxWidth: 420 }} />
+        <Input.Search allowClear placeholder="Tên tour, tên khách, SĐT, tài khoản..." onSearch={(v) => setQ((s) => ({ ...s, page: 1, search: v }))} style={{ maxWidth: 420 }} />
       </div>
-      <Table rowKey="id" columns={columns} dataSource={content} loading={loading} scroll={{ x: 860 }}
+      <Table rowKey="id" columns={columns} dataSource={content} loading={loading} scroll={{ x: 980 }}
         style={{ background: '#fff', borderRadius: 14, border: `1px solid ${colors.border}`, overflow: 'hidden' }}
         pagination={{ current: q.page, pageSize: q.size, total: totalElements, showTotal: (t, [a, b]) => `Hiển thị ${a}–${b} / ${t} booking`, onChange: (page, size) => setQ((s) => ({ ...s, page, size })) }} />
       <BookingFormModal open={modal.open} booking={modal.booking} onClose={() => setModal({ open: false, booking: null })}
