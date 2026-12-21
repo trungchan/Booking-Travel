@@ -1,71 +1,47 @@
-import axios from "axios";
+import axios from 'axios';
+import { clearAuth, getToken } from '../utils/auth';
 
-const axiosClient = axios.create({
-    baseURL: "http://localhost:8080/api/v1/",
-    headers: {
-        // dữ liệu trong yêu cầu và phản hồi là định dạng JSON
-        "Content-Type": "application/json",
-    }
+// Địa chỉ BE lấy từ biến môi trường (.env / .env.production), không hard-code.
+export const axiosClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1/',
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 15000,
 });
 
-// axiosClient.interceptors.request.use(function (config) {
+// Gửi kèm JWT cho mọi request khi đã đăng nhập.
+axiosClient.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
 
-//     const token = localStorage.getItem("token")
-//     if (token) {
-//         config.headers["Authorization"] = "Bearer " + token
-//     }
-//     return config;
-// }, function (error) {
+// Token hết hạn / không hợp lệ → xoá thông tin đăng nhập.
+axiosClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && getToken()) {
+      clearAuth();
+      window.dispatchEvent(new Event('auth:expired'));
+    }
+    return Promise.reject(error);
+  },
+);
 
-//     return Promise.reject(error);
-// });
-
-// Add a response interceptor
-// axiosClient.interceptors.response.use(function (response) {
-//     return response;
-// }, function (error) {
-//     return Promise.reject(error);
-// });
-
-export const Api = (method, endPoint, payLoad) => {
-    return axiosClient(endPoint, { method: method, data: payLoad }).then((resp) => {
-        // console.log("ressss::", resp);
-        return resp.data;
-    }).catch((error) => {
-        console.log(error);
-    });
+// Lấy thông báo lỗi dễ đọc để hiển thị cho người dùng.
+export const getErrorMessage = (error, fallback = 'Có lỗi xảy ra, vui lòng thử lại.') => {
+  if (!error) return fallback;
+  if (error.code === 'ERR_NETWORK') return 'Không kết nối được máy chủ. Kiểm tra BE đã chạy chưa.';
+  const data = error.response?.data;
+  if (typeof data === 'string' && data) return data;
+  return data?.message || fallback;
 };
 
+// Bỏ các tham số rỗng để URL gọn và BE không nhận chuỗi rỗng.
+const cleanParams = (params) =>
+  Object.fromEntries(
+    Object.entries(params || {}).filter(([, v]) => v !== undefined && v !== null && v !== ''),
+  );
 
-// const interceptAuth = () => {
-//   const instance = axios.create({
-//     baseURL: "http://localhost:8080/api/v1/",
-//     headers: {
-//       "Accept-Language": "en-US",
-//       "Content-Type": "application/json",
-//     },
-//   });
-
-//   instance.interceptors.request.use((cf) => {
-//     const token = localStorage.getItem("token");
-//     if (token && cf?.headers) {
-//       cf.headers["Authorization"] = "Bearer " + token;
-//     }
-//     return cf;
-//   });
-//   instance.interceptors.response.use(
-//     (response) => {
-//       // Do something with response data
-//       return response;
-//     },
-//     (error) => {
-//       // Do something with response error
-//       return Promise.reject(error);
-//     }
-//   );
-//   return instance;
-// };
-
-// const instance = interceptAuth()
-
-// export default instance;
+// Lỗi được ném ra (không nuốt lỗi) để màn hình hiển thị thông báo.
+export const Api = (method, url, data, params) =>
+  axiosClient({ method, url, data, params: cleanParams(params) }).then((res) => res.data);

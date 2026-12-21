@@ -1,50 +1,12 @@
-import { Api } from "./Api"
+import { Api } from './Api';
 
-const getListBookingsAPI = (search, size, sort, page, minBookingDate, maxBookingDate, minTotalPrice, maxTotalPrice) => {
-    const searchParam = search ? `search=${search}` : '';
-    const sizeParam = size ? `size=${size}` : '';
-    const pageParam = page ? `page=${page}` : '';
-    const minBookingDateParam = minBookingDate ? `minRatting=${minBookingDate}` : '';
-    const maxBookingDateParam = maxBookingDate ? `maxRatting=${maxBookingDate}` : '';
-    const minTotalPriceParam = minTotalPrice ? `maxPrice=${minTotalPrice}` : '';
-    const maxTotalPriceParam = maxTotalPrice ? `minPrice=${maxTotalPrice}` : '';
-    const sortParam = sort ? `sort=${sort}` : '';
+// GET /Bookings — filters: search (tên tour), minBookingDate, maxBookingDate, minTotalPrice, maxTotalPrice
+export const getListBookingsAPI = ({ page = 1, size = 8, sort, ...filters } = {}) =>
+  Api('GET', 'Bookings', null, { page, size, sort, ...filters });
 
-    const url = `Bookings?${searchParam}&${sizeParam}&${sortParam}
-    &${pageParam}&${minBookingDateParam}&${maxBookingDateParam}
-    &${minTotalPriceParam}&${maxTotalPriceParam}`;
-    return Api("GET", url, null);
-}
+export const getBookingByIdAPI = (id) => Api('GET', `Bookings/${id}`);
 
-// Get Booking by ID
-
-const getBookingByID_API = (id) => {
-    const url = "Bookings/" + id;
-    return Api("GET", url, null);
-}
-
-// Add New Booking
-const addBookingNewAPI = (tourNew) => {
-    return Api("POST", "Bookings/", tourNew);
-};
-
-// Delete Booking
-const deleteBookingAPI = (id) => {
-    const url = "Bookings/" + id;
-    return Api("DELETE", url, null);
-};
-
-// Update Booking
-const updateBookingAPI = (accUD) => {
-    const url = "Bookings";
-    return Api("PUT", url, accUD);
-}
-
-
-export {
-    getListBookingsAPI,
-    getBookingByID_API,
-    addBookingNewAPI,
-    deleteBookingAPI,
-    updateBookingAPI
-};
+// body: { id, guest, status (0 chưa thanh toán | 1 đã thanh toán | 2 huỷ), bookingDate, userId, toursId }
+export const addBookingAPI = (booking) => Api('POST', 'Bookings', booking);
+export const updateBookingAPI = (booking) => Api('PUT', 'Bookings', booking);
+export const deleteBookingAPI = (id) => Api('DELETE', `Bookings/${id}`);

@@ -1,20 +1,9 @@
-import { Api } from "./Api"
+import { Api } from './Api';
 
-const getListUser = () => {
-    return Api("GET", "user", null);
-}
+export const getListUserAPI = () => Api('GET', 'user');
 
-// const loginRequest = (loginRequest) => {
-//     return instance.post("auth/login", loginRequest)
-// }
-const loginRequest = (loginRequest) => {
-    return Api("POST", "auth/login", loginRequest)
-}
+// body: { userName, password } → { id, userName, role, token }
+export const loginAPI = (body) => Api('POST', 'auth/login', body);
 
-// Tạo mới user:
-const createUserAPI = (newUser) => {
-    return Api("POST", "Registers", newUser)
-}
-export { getListUser, loginRequest, createUserAPI };
-
-
+// body: { userName, email, phone, password, role }
+export const registerAPI = (body) => Api('POST', 'Registers', body);
