@@ -2,6 +2,7 @@ import { CompassOutlined, HomeOutlined, LogoutOutlined, ProfileOutlined, TeamOut
 import { App, Layout, Menu } from 'antd';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import ErrorBoundary from '../components/ErrorBoundary';
 import logo from '../assets/logo.png';
 import { logout } from '../redux/actions';
 import { colors } from '../theme';
@@ -44,7 +45,9 @@ export default function AdminLayout() {
           ]} />
       </Sider>
       <Content style={{ padding: '28px clamp(16px, 3vw, 32px) 48px', minWidth: 0 }}>
-        <Outlet />
+        <ErrorBoundary resetKey={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </Content>
     </Layout>
   );

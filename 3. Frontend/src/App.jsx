@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import ErrorBoundary from './components/ErrorBoundary';
 import RequireAuth from './components/RequireAuth';
 import AdminLayout from './layouts/AdminLayout';
 import CustomerLayout from './layouts/CustomerLayout';
@@ -16,6 +17,7 @@ import { fetchLocations, logout } from './redux/actions';
 
 export default function App() {
   const dispatch = useDispatch();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     dispatch(fetchLocations());
@@ -26,6 +28,7 @@ export default function App() {
   }, [dispatch]);
 
   return (
+    <ErrorBoundary resetKey={pathname}>
     <Routes>
       <Route element={<CustomerLayout />}>
         <Route path="/" element={<HomePage />} />
@@ -44,5 +47,6 @@ export default function App() {
       <Route path="/search-page" element={<Navigate to="/search" replace />} />
       <Route path="/admin-dashbroad" element={<Navigate to="/admin" replace />} />
     </Routes>
+    </ErrorBoundary>
   );
 }
