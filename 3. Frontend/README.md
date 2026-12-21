@@ -1,70 +1,80 @@
-# Getting Started with Create React App
+# Booking Travel – Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React 18 + Vite + Ant Design 5 + Redux (thunk). Giao diện theo bản thiết kế "Booking Travel – Redesign FE".
 
-## Available Scripts
+## Yêu cầu
 
-In the project directory, you can run:
+- Node.js 18 trở lên (khuyên dùng 20 LTS)
 
-### `npm start`
+## Chạy thử với dữ liệu giả (không cần BE/DB)
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```bash
+npm install
+npm run dev:mock
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Mở http://localhost:3000
 
-### `npm test`
+| Tài khoản | Mật khẩu | Quyền |
+|---|---|---|
+| `admin` | `123456` | ADMIN (vào được /admin) |
+| `user` | `123456` | USER |
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Dữ liệu mock lấy theo `1. MySQL/Bookings Travel.sql`. Dữ liệu thêm/sửa/xoá được giữ trong tab đang mở (sessionStorage); đóng tab là quay về dữ liệu gốc.
 
-### `npm run build`
+## Chạy với BE thật
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+1. Chạy MySQL + Spring Boot (`2. Backend`, cổng 8080).
+2. Kiểm tra `VITE_API_URL` trong file `.env` (mặc định `http://localhost:8080/api/v1/`).
+3. Chạy:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```bash
+npm run dev
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Build
 
-### `npm run eject`
+```bash
+npm run build
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Kết quả nằm ở thư mục `dist/` (file tĩnh: HTML/JS/CSS/ảnh), đưa lên S3 + CloudFront hoặc bất kỳ web server tĩnh nào.
+Địa chỉ BE khi deploy: tạo file `.env.production` với `VITE_API_URL=https://<domain-api>/api/v1/` rồi build lại.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+> Lưu ý khi deploy lên S3/CloudFront: app dùng React Router, cần cấu hình trả `index.html` cho lỗi 403/404 để F5 ở các trang con (vd `/search`) không bị lỗi.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Cấu trúc thư mục
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```
+src/
+  api/          gọi BE (axios, đọc VITE_API_URL, tự gửi JWT, xử lý lỗi)
+  mocks/        dữ liệu giả + giả lập API (chỉ dùng khi VITE_USE_MOCK=true)
+  redux/        store, actions (thunk), reducers
+  layouts/      CustomerLayout (header/footer), AdminLayout (sidebar)
+  components/   Header, Footer, HeroCarousel, SearchBox, TourCard, TourRow, ...
+  pages/        HomePage, SearchPage, BookingPage, LoginPage, admin/*
+  utils/        định dạng tiền/ngày, lưu thông tin đăng nhập, giỏ hàng
+  theme.js      màu, font (design tokens) cho antd
+```
 
-## Learn More
+## Các route
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+| Đường dẫn | Màn hình | Ghi chú |
+|---|---|---|
+| `/` | Trang chủ | |
+| `/search` | Tìm kiếm tour | tham số trên URL: `q, type, dep, dest, from, to, price, rating, sort, page` |
+| `/booking/:id` | Đặt tour | cần đăng nhập |
+| `/login` | Đăng nhập / Đăng ký | |
+| `/admin/tours`, `/admin/bookings`, `/admin/users` | Quản trị | cần quyền ADMIN |
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Việc cần làm ở BE / DB (FE đã sẵn sàng)
 
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+| # | Nội dung | Ghi chú |
+|---|---|---|
+| 1 | Lọc tour theo **điểm đi** và **ngày**: thêm `departureName`, `arrivalFrom`, `leavingTo` (yyyy-MM-dd) vào `ToursFilterForm` + `ToursSpecification` | FE đã gửi các tham số này, hiện chỉ mock xử lý |
+| 2 | `WebSecutiryConfiguration`: đang `permitAll()` cho `/api/v1/**` → ai cũng gọi được API thêm/sửa/xoá | FE đã gửi `Authorization: Bearer <token>` |
+| 3 | JWT secret đang hard-code `"123456"` trong `JwtTokenUtils` | chuyển sang biến môi trường |
+| 4 | Sai mật khẩu đang ném `Exception` và chưa có `@ControllerAdvice` (nhiều khả năng trả 500, chưa test với BE thật) → nên trả 401 kèm message | FE đã hiển thị "Sai tên đăng nhập hoặc mật khẩu." |
+| 5 | Booking chưa lưu họ tên / SĐT / email / địa chỉ / phương thức thanh toán / ghi chú; chưa tách người lớn – trẻ em | FE hiện gửi `guest = người lớn + trẻ em` |
+| 6 | SQL: tour "Du lịch Nhật Bản" đang trỏ `destination_id = 19` (Thái Lan) và "Du lịch Thái Lan" trỏ `16` (Nhật Bản) | mock đã dùng đúng id |
+| 7 | `@CrossOrigin("*")` → giới hạn theo domain FE khi deploy | |
