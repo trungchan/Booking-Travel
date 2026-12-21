@@ -1,13 +1,30 @@
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; min-height: 100%; }
 body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  background: #F6F8FB;
+  color: #0F1E33;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+}
+a { color: #0B63CE; text-decoration: none; }
+a:hover { color: #084C9E; }
+img { max-width: 100%; }
+
+.container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 640px) { .container { padding: 0 16px; } }
+
+/* Card tour: nổi nhẹ khi hover */
+.tour-card { transition: box-shadow .2s, transform .2s; }
+.tour-card:hover { box-shadow: 0 12px 32px rgba(15, 30, 51, .12); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+  .tour-card, .tour-card:hover { transition: none; transform: none; }
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
-}
+.price-old { margin: 0; font-size: 13px; color: #8391A3; text-decoration: line-through; }
+.price-sale { margin: 0; font-weight: 800; color: #C2410C; }
+.eyebrow { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: #C2410C; }
+.clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Chấm của carousel nằm trên ô tìm kiếm */
+.hero-carousel .slick-dots-bottom { bottom: 120px !important; }
+@media (max-width: 767px) { .hero-carousel .slick-dots-bottom { bottom: 88px !important; } }
