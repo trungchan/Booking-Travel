@@ -1,7 +1,10 @@
 /*============================== CREATE DATABASE =======================================*/
 /*======================================================================================*/
+-- ⚠️ Script này XOÁ và tạo lại toàn bộ database. Chỉ chạy khi khởi tạo lần đầu.
+-- Đã có dữ liệu thật thì dùng file migration_v2.sql thay vì chạy lại file này.
+SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS BookingTravels;
-CREATE DATABASE BookingTravels;
+CREATE DATABASE BookingTravels CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE BookingTravels;
 
 DROP TABLE IF EXISTS Departures;
@@ -35,7 +38,7 @@ CREATE TABLE Tours(
     departure_id			SMALLINT UNSIGNED NOT NULL,
     destination_id			SMALLINT UNSIGNED NOT NULL,
     tour_name		 		VARCHAR(400) NOT NULL,
-    image_url				VARCHAR(500) NOT NULL,
+    image_url				VARCHAR(500),
     ratting					DOUBLE,
     disccount				DOUBLE,
     arrival					DATETIME DEFAULT NOW(),
@@ -55,21 +58,21 @@ CREATE TABLE Bookings(
 	booking_id				SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id 				SMALLINT UNSIGNED NOT NULL,
     tour_id					SMALLINT UNSIGNED NOT NULL,
-    guest 					SMALLINT DEFAULT 1,
-    `status`				TINYINT UNSIGNED DEFAULT 0,  -- 0 Unpaid ,1:  Paid , 2 Cancel
-    booking_date 			DATETIME DEFAULT NOW(),
+    guest 					SMALLINT NOT NULL DEFAULT 1,      -- tổng số khách (người lớn + trẻ em)
+    children				SMALLINT NOT NULL DEFAULT 0,      -- số trẻ em
+    `status`				TINYINT UNSIGNED NOT NULL DEFAULT 0,  -- 0 Unpaid ,1:  Paid , 2 Cancel
+    booking_date 			DATETIME NOT NULL DEFAULT NOW(),
     total_price				DOUBLE ,
+    customer_name			VARCHAR(100),
+    customer_phone			VARCHAR(20),
+    customer_email			VARCHAR(100),
+    customer_address		VARCHAR(255),
+    payment_method			VARCHAR(20),                       -- BANK | OFFICE | ONLINE
+    note					VARCHAR(500),
     FOREIGN KEY (user_id) REFERENCES `User`(user_id),
     FOREIGN KEY (tour_id) REFERENCES Tours(tour_id)
 );
 
-DROP TABLE IF EXISTS token;
-create table token(
-id int unsigned auto_increment primary key,
-token varchar(800) not null,
-expiration date,
-user_agent varchar(500)
-);
 
 /*============================== INSERT DATABASE =======================================*/
 /*======================================================================================*/
@@ -112,7 +115,7 @@ INSERT INTO 	Destinations   (destination_name ,			`status`	  )
 							   (N'Thụy Sĩ'		 , 			"Foreign"     );
                                
 INSERT INTO `User` 			(user_email, user_username, user_phone, `password`, `role`) 
-VALUES 					    ('account11@gmail.com','username1' , '098974573'  , '123456' , 'ADMIN' ),
+VALUES 					    ('account11@gmail.com','username1' , '098974573'  , '$2a$10$W2neF9.6Agi6kAKVq8q3fec5dHW8KUA.b0VSIGdIZyUravfLpyIFi' , 'ADMIN' ),
 							('account12@gmail.com','username2' , '0989745731' , '$2a$10$W2neF9.6Agi6kAKVq8q3fec5dHW8KUA.b0VSIGdIZyUravfLpyIFi' ,  'ADMIN' ),
 							('account13@gmail.com','username3' , '0989745732' , '$2a$10$W2neF9.6Agi6kAKVq8q3fec5dHW8KUA.b0VSIGdIZyUravfLpyIFi' ,  'ADMIN' ),
 							('account14@gmail.com','username4' , '0989745733' , '$2a$10$W2neF9.6Agi6kAKVq8q3fec5dHW8KUA.b0VSIGdIZyUravfLpyIFi' ,  'ADMIN'),
@@ -131,8 +134,8 @@ VALUES 					   (7, 6, 'Du lịch Hạ Long' , 'https://media.travel.com.vn/desti
                            (1, 14, 'Du lịch Đà Lạt' , 'https://media.travel.com.vn/destination/tf_220726033156_024216.jpg', '5.0', '20', '2023-07-02', '2023-07-16' , ' Thác Đambri  - Nông trại cún Puppy Farm - Đồi Chè Cầu Đất - Làng Hoa Vạn Thành', 3999999, "Domestic", 3199999 ),
                            (1, 11, 'Du lịch Nha Trang' , 'https://media.travel.com.vn/destination/tf_230530105636_660842_Bai%20Bien%20Nha%20Trang%20(1).jpg', '4.9', '30', '2023-06-12', '2023-07-20' , ' Vinwonders - Tháp Bà Ponagar - I Resort', 9999999, "Domestic", 6999999 ),
                            (1, 10, 'Du lịch Đà Nẵng' , 'https://media.travel.com.vn/destination/tf__230509025106_559181.jpg', '4.8', '40', '2023-06-12', '2023-07-19' , ' Bà Nà - Hội An - Rừng Dừa Bảy Mẫu', 8999999, "Domestic",5399999 ),
-                           (1, 19, 'Du lịch Nhật Bản' , 'https://media.travel.com.vn/destination/tf_230417030820_129622.jpg', '5.0', '20', '2023-08-15', '2023-08-23' , ' Kobe - Osaka - Kyoto - Nagoya - Phú Sĩ - Tokyo', 39999999, "Foreign",31999999 ),
-                           (1, 16, 'Du lịch Thái Lan' , 'https://media.travel.com.vn/destination/tf_220909045541_350628.jpg', '4.6', '10', '2023-09-12', '2023-09-18' , ' Xem show paris by night show 136-40 năm', 39999999, "Foreign", 35999999 ),
+                           (1, 16, 'Du lịch Nhật Bản' , 'https://media.travel.com.vn/destination/tf_230417030820_129622.jpg', '5.0', '20', '2023-08-15', '2023-08-23' , ' Kobe - Osaka - Kyoto - Nagoya - Phú Sĩ - Tokyo', 39999999, "Foreign",31999999 ),
+                           (1, 19, 'Du lịch Thái Lan' , 'https://media.travel.com.vn/destination/tf_220909045541_350628.jpg', '4.6', '10', '2023-09-12', '2023-09-18' , ' Xem show paris by night show 136-40 năm', 39999999, "Foreign", 35999999 ),
                            (1, 21, 'Du lịch Trung Quốc' , 'https://media.travel.com.vn/destination/tf_230419102305_907583.jpg', '4.6', '10', '2023-07-05', '2023-07-10' , ' Thượng Hải - Hàng Châu - Tô Châu - Bắc Kinh - Thẩm Khuyến', 29999999, "Foreign", 26999999 ),
                            (1, 17, 'Du lịch Hàn Quốc' , 'https://media.travel.com.vn/destination/tf_230127042039_778039.jpg', '5.0', '10', '2023-08-11', '2023-08-15' , ' Seoul - Jeju - Nami - Everland - Hero Show', 32999999, "Foreign", 29699999 ),
                            (1, 22, 'Du lịch Đài Loan' , 'https://media.travel.com.vn/destination/tf_230717120857_147907_TQ-CMINH%20(11).jpg', '4.6', '10', '2023-06-07', '2023-06-12' , ' Cao Hùng - Đài Trung - Dương Minh Sơn - Đài Bắc(KS 4 sao)', 13999999, "Foreign", 12599999 ),
@@ -149,8 +152,12 @@ VALUES 					   (1, 2, 2 , 0, 12600000 ),
 							(5, 6, 2 , 0, 10800000 ),
 							(6, 8, 2 , 0, 7200000 ),
 							(7, 9, 2 , 0, 54000000 );
-						   
-                           
 
+-- Thông tin liên hệ của booking mẫu lấy theo tài khoản đặt; tổng tiền = số khách × giá sale
+UPDATE Bookings b JOIN `User` u ON u.user_id = b.user_id
+   SET b.customer_name = u.user_username, b.customer_phone = u.user_phone,
+       b.customer_email = u.user_email, b.payment_method = 'BANK';
+UPDATE Bookings b JOIN Tours t ON t.tour_id = b.tour_id
+   SET b.total_price = b.guest * t.price_sale;
 
-
+-- Tài khoản mẫu (mật khẩu đều là 123456): username1..6 = ADMIN, username7..10 = USER
