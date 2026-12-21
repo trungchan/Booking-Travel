@@ -38,7 +38,7 @@ export default function HeroCarousel() {
 
   return (
     <section aria-roledescription="carousel" aria-label="Tour nổi bật" style={{ position: 'relative', background: '#0E2A47' }}>
-      <Carousel className="hero-carousel" ref={ref} autoplay={!reduceMotion} autoplaySpeed={5000} effect="fade" speed={reduceMotion ? 0 : 800} dotPosition="bottom" style={{ height }}>
+      <Carousel className="hero-carousel" ref={ref} autoplay={!reduceMotion} autoplaySpeed={3000} effect="fade" speed={reduceMotion ? 0 : 800} dotPosition="bottom" style={{ height }}>
         {SLIDES.map((s, i) => (
           <div key={s.title}>
             <div style={{ position: 'relative', height }} aria-roledescription="slide" aria-label={`${i + 1} / ${SLIDES.length}`}>

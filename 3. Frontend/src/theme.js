@@ -28,6 +28,15 @@ export const antdTheme = {
   },
   components: {
     Card: { borderRadiusLG: 14 },
+    // Tab dạng nút (Trong nước / Nước ngoài, Đăng nhập / Đăng ký): mục đang chọn nền xanh, chữ trắng
+    Segmented: {
+      itemSelectedBg: colors.primary,
+      itemSelectedColor: '#FFFFFF',
+      itemColor: colors.textSecondary,
+      itemHoverColor: colors.primary,
+      itemHoverBg: '#E6F0FB',
+      trackBg: '#EEF2F6',
+    },
     Table: { headerBg: '#F8FAFC', headerColor: colors.textSecondary },
     Layout: { siderBg: colors.navy, headerBg: '#FFFFFF' },
     Menu: { darkItemBg: colors.navy, darkSubMenuItemBg: colors.navy, darkItemSelectedBg: colors.primary },
