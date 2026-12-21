@@ -58,11 +58,11 @@ export const users = [
 
 // [userId, tourId, guest, status]
 export const bookings = [
-  [1, 2, 2, 0], [1, 11, 1, 2], [2, 6, 5, 1], [7, 1, 1, 0], [8, 12, 2, 0], [2, 10, 2, 2], [7, 3, 2, 0],
-].map(([userId, toursId, guest, status], i) => {
+  [1, 2, 2, 0, 1], [1, 11, 1, 2], [2, 6, 5, 1, 2], [7, 1, 1, 0], [8, 12, 2, 0], [2, 10, 2, 2], [7, 3, 2, 0],
+].map(([userId, toursId, guest, status, children = 0], i) => {
   const u = users.find((x) => x.id === userId);
   return {
-    id: i + 1, userId, toursId, guest, children: 0, status, bookingDate: `2023-09-${String(10 + i).padStart(2, '0')}`,
+    id: i + 1, userId, toursId, guest, children, status, bookingDate: `2023-09-${String(10 + i).padStart(2, '0')}`,
     customerName: u.userName, customerPhone: u.phone, customerEmail: u.email, customerAddress: null, paymentMethod: 'BANK', note: null,
   };
 });

@@ -68,6 +68,8 @@ export default function AdminBookingsPage() {
         <Input.Search allowClear placeholder="Tên tour, tên khách, SĐT, tài khoản..." onSearch={(v) => setQ((s) => ({ ...s, page: 1, search: v }))} style={{ maxWidth: 420 }} />
       </div>
       <Table rowKey="id" columns={columns} dataSource={content} loading={loading} scroll={{ x: 980 }}
+        // Booking có field `children` (= số trẻ em); antd mặc định coi `children` là dòng con của bảng cây → đổi tên để không lỗi
+        expandable={{ childrenColumnName: '__subRows' }}
         style={{ background: '#fff', borderRadius: 14, border: `1px solid ${colors.border}`, overflow: 'hidden' }}
         pagination={{ current: q.page, pageSize: q.size, total: totalElements, showTotal: (t, [a, b]) => `Hiển thị ${a}–${b} / ${t} booking`, onChange: (page, size) => setQ((s) => ({ ...s, page, size })) }} />
       <BookingFormModal open={modal.open} booking={modal.booking} onClose={() => setModal({ open: false, booking: null })}
