@@ -3,7 +3,7 @@ version: 0.2
 # Đổi tên sau này -> chỉ sửa 3 dòng dưới
 env:
   variables:
-    ECR_REPO_NAME: "booking-frontend"
+    ECR_REPO_NAME: "booking-fe"
     CONTAINER_NAME: "frontend"       # phải trùng Container name trong task def booking-frontend-td
     APP_DIR: "3. Frontend"           # thư mục có dấu cách -> luôn để trong ngoặc kép
 
