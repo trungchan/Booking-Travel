@@ -1,0 +1,14 @@
+version: 0.2
+
+# Chạy SAU bước Deploy của pipeline frontend: xóa cache CloudFront để người dùng thấy bản mới
+env:
+  variables:
+    DISTRIBUTION_ID: "EM9X5ORZH317D"
+
+phases:
+  build:
+    commands:
+      - INV_ID=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*" --query Invalidation.Id --output text)
+      - echo "Invalidation $INV_ID"
+      - aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$INV_ID"
+      - echo "CloudFront cache cleared"
